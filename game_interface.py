@@ -4,6 +4,28 @@ import platform
 from time import sleep
 
 
+def evaluate(hidden_code, guess):
+    # First check for correct locations while tracking which values in the
+    # hidden code are not yet matched.
+    remaining_hidden = list(hidden_code)
+    remaining_inds = []
+    evaluation = []
+    for ind, v in enumerate(guess):
+        if hidden_code[ind] == v:
+            evaluation.append(1)
+            remaining_hidden.remove(v)
+        else:
+            remaining_inds.append(ind)
+
+    for ind in remaining_inds:
+        v = guess[ind]
+        if v in remaining_hidden:
+            evaluation.append(0)
+            remaining_hidden.remove(v)
+
+    return tuple(evaluation)
+
+
 class mastermind_game:
     """
     Control setup, state update, and display of the game.
@@ -36,7 +58,6 @@ class mastermind_game:
         self.duplicates = False  # Only affects hidden code
 
         # Prepare initial state
-        #
         self.hidden_code = None
         self.guesses = []
         self.initalize()
@@ -103,7 +124,7 @@ class mastermind_game:
         if len(guess) != self.code_length:
             return None
 
-        evaluation = self.evaluate(guess)
+        evaluation = evaluate(self.hidden_code, guess)
 
         self.guesses.append((guess, evaluation))
         return evaluation
@@ -130,7 +151,6 @@ class mastermind_game:
         return tuple(evaluation)
 
     # Command-line interface
-
     def command_line_interface(self):
         """
         Interface requires method of showing and modifying settings
